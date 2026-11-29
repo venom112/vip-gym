@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VIP GYM</title>
+<title>VIP GYM KPI</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#14171C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="VIP GYM">
+<meta name="apple-mobile-web-app-title" content="VIP GYM KPI">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Saira:wght@600;700;800&display=swap">
 <style>
 :root{--bg:#EEF0E8;--sf:#FFFFFF;--sf2:#F5F6F0;--ink:#14171C;--mut:#5B6358;--ln:#DADFD1;--ac:#14171C;--acx:#B9DD1F;--lime:#B9DD1F;--lime-dk:#71930A;--ok:#0E9F6E;--oks:#DDF4EA;--wn:#A5690A;--wns:#FCEFD3;--bd:#C23434;--bds:#FADDDD;
@@ -458,7 +458,7 @@ $('etb').onclick=function(ev){var b=ev.target,id;
  else if(id=b.dataset.x){if(D.some(function(d){return d.e==id})){$('em').textContent='لا يمكن حذف موظف له خصومات مسجلة. احذف خصوماته أولاً.';return}if(ok(b)){E=E.filter(function(x){return x.id!=id});sv();all()}}};
 ['fm','fe','fy','fs'].forEach(function(i){$(i).oninput=rD});$('sfr').oninput=rS;$('sto').oninput=rS;
 ivl();
-var LAST={employees:{},items:{},deductions:{},methods:{},statuses:{},policies:{},ktypes:{}},U=null,CFG={name:'VIP GYM'},USERS=[],subd=0,subu=0,edU=null,PN={pd:'الخصومات',pi:'البنود',pe:'الموظفون',ps:'الكشف'},ALLP=['pd','pi','pe','ps','pa','pc'];
+var LAST={employees:{},items:{},deductions:{},methods:{},statuses:{},policies:{},ktypes:{}},U=null,CFG={name:'VIP GYM KPI'},USERS=[],subd=0,subu=0,edU=null,PN={pd:'الخصومات',pi:'البنود',pe:'الموظفون',ps:'الكشف'},ALLP=['pd','pi','pe','ps','pa','pc'];
 function ok(b){if(b.dataset.c)return true;b.dataset.c=1;var t0=b.textContent;b.textContent='تأكيد؟';setTimeout(function(){delete b.dataset.c;b.textContent=t0},3000);return false}
 function hx(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0')}).join('')})}
 function mkpw(p){var sl=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return hx(sl+':'+p).then(function(h){return{salt:sl,hash:h}})}
@@ -604,10 +604,10 @@ TPL.tplDay='السلام عليكم {الاسم}،\nخصومات يوم {الت�
 TPL.tplLine='• {البند}: {نسبة_الخصم}';
 CFG.tpl=TPL.tpl;CFG.tplDay=TPL.tplDay;CFG.tplLine=TPL.tplLine;
 function pp(v,b){return b>0?N(v/b*100)+'٪':'—'}
-function pdc(p,c,e){var a=[];if(p>0)a.push(pp(p,e.f)+' من إجمالي KPI');if(c>0)a.push(pp(c,e.b)+' من الأساسي');return a.length?a.join(' + '):'٠٪'}
+function pdc(a,e){return pp(a,e.f)}
 function pctx(e,ex){var m=ex[0].d.slice(0,7),ids={};ex.forEach(function(r){ids[r.id]=1});var l=D.filter(function(x){return x.e==e.id&&bh(x.s)=='count'&&x.d.slice(0,7)==m&&!ids[x.id]}).concat(ex),a=allocR(e,l),o={};a.items.forEach(function(y){if(ids[y.r.id])o[y.r.id]={p:y.p,c:y.cut+y.over}});return{o:o,rem:a.rem}}
-function ntMsg(r){var e=gE(r.e)||{},i=gI(r.i)||{},x=e.id?pctx(e,[r]):{o:{},rem:0},z=x.o[r.id]||{p:0,c:0};return tf(CFG.tpl,{'الاسم':e.n||'','البند':i.n||'','نسبة_KPI':pp(z.p,e.f),'نسبة_الأساسي':pp(z.c,e.b),'نسبة_الخصم':pdc(z.p,z.c,e),'المتبقي_KPI':pp(x.rem,e.f),'التاريخ':r.d,'السبب':r.r||'—','النظام':CFG.name})}
-function dayMsg(e,l,d){var x=pctx(e,l),sp=0,sc=0,lines=l.map(function(r){var i=gI(r.i)||{},z=x.o[r.id]||{p:0,c:0};sp+=z.p;sc+=z.c;return tf(CFG.tplLine,{'البند':i.n||'','نسبة_KPI':pp(z.p,e.f),'نسبة_الأساسي':pp(z.c,e.b),'نسبة_الخصم':pdc(z.p,z.c,e),'السبب':r.r||'—'})}).join('\n');return tf(CFG.tplDay,{'الاسم':e.n,'التاريخ':d,'القائمة':lines,'إجمالي_KPI':pp(sp,e.f),'إجمالي_الأساسي':pp(sc,e.b),'إجمالي_الخصم':pdc(sp,sc,e),'المتبقي_KPI':pp(x.rem,e.f),'العدد':N(l.length),'النظام':CFG.name})}
+function ntMsg(r){var e=gE(r.e)||{},i=gI(r.i)||{},x=e.id?pctx(e,[r]):{rem:0},pc=e.id?pdc(r.a,e):'—';return tf(CFG.tpl,{'الاسم':e.n||'','البند':i.n||'','نسبة_KPI':pc,'نسبة_الأساسي':'٠٪','نسبة_الخصم':pc,'المتبقي_KPI':pp(x.rem,e.f),'التاريخ':r.d,'السبب':r.r||'—','النظام':CFG.name})}
+function dayMsg(e,l,d){var x=pctx(e,l),sa=0,lines=l.map(function(r){var i=gI(r.i)||{},pc=pdc(r.a,e);sa+=r.a;return tf(CFG.tplLine,{'البند':i.n||'','نسبة_KPI':pc,'نسبة_الأساسي':'٠٪','نسبة_الخصم':pc,'السبب':r.r||'—'})}).join('\n');return tf(CFG.tplDay,{'الاسم':e.n,'التاريخ':d,'القائمة':lines,'إجمالي_KPI':pdc(sa,e),'إجمالي_الأساسي':'٠٪','إجمالي_الخصم':pdc(sa,e),'المتبقي_KPI':pp(x.rem,e.f),'العدد':N(l.length),'النظام':CFG.name})}
 function tpv(){var v={'الاسم':'أحمد علي','البند':'تأخير','نسبة_KPI':'٧٫٥٪','نسبة_الأساسي':'٠٪','نسبة_الخصم':'٧٫٥٪ من إجمالي KPI','المتبقي_KPI':'٦٠٪','التاريخ':today,'السبب':'تأخير ٣ مرات','النظام':CFG.name},ln=tf($('t3').value,v);$('tpv').textContent=tf($('t1').value,v)+'\n\n— — —\n\n'+tf($('t2').value,{'الاسم':v['الاسم'],'التاريخ':today,'القائمة':ln+'\n'+ln,'إجمالي_KPI':'١٥٪','إجمالي_الأساسي':'٠٪','إجمالي_الخصم':'١٥٪ من إجمالي KPI','المتبقي_KPI':'٦٠٪','العدد':'٢','النظام':CFG.name})}
 $('tsv').onclick=function(){var a=$('t1').value.trim(),b=$('t2').value.trim(),c=$('t3').value.trim(),m=$('tm');
  if(!a||!b||!c){m.textContent='لا يمكن ترك أي رسالة فارغة.';return}
