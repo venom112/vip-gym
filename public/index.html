@@ -235,7 +235,7 @@ button{font-weight:700}
     <div id="sal"></div>
     <div class="c sc">
       <div class="row" style="margin-bottom:12px"><label class="sub" style="margin:0">من تاريخ: <input type="date" id="sfr"></label><label class="sub" style="margin:0">إلى تاريخ: <input type="date" id="sto"></label></div>
-      <table style="min-width:860px"><thead><tr><th>الموظف</th><th>الأساسي</th><th>KPI</th><th>المستهلك منه</th><th>المتبقي</th><th>مخصوم من الأساسي</th><th>صافي الأساسي</th><th>الحالة</th></tr></thead><tbody id="stb"></tbody></table>
+      <table style="min-width:940px"><thead><tr><th>الموظف</th><th>الأساسي</th><th>الأساسي الثابت</th><th>KPI</th><th>المستهلك منه</th><th>المتبقي</th><th>مخصوم من الأساسي</th><th>صافي الأساسي</th><th>الحالة</th></tr></thead><tbody id="stb"></tbody></table>
       <p class="sub">تُحسب الخصومات المعتمدة فقط التي تقع تواريخها ضمن الفترة، مرتبة بتاريخها: تُخصم من KPI أولاً ثم يُعالج الباقي حسب إعداد الموظف.</p><p class="sub">الأساسي وKPI يُحسبان لكل شهر تقع فيه الفترة، والمتبقي هو ما بقي من KPI في نهاية كل شهر.</p>
     </div>
     <div class="c" id="xc"><h2>تصدير إلى Excel</h2><p class="sub" style="margin:0 0 10px">يُصدَّر عن الفترة المحددة أعلاه (من تاريخ / إلى تاريخ)، ويتضمن الخصومات من KPI ومن الأساسي والتجاوزات.</p>
@@ -408,12 +408,12 @@ function rE(){$('etb').innerHTML=E.length?E.map(function(e){return'<tr><td>'+esc
 function mths(a,b){var r=[],y=+a.slice(0,4),m=+a.slice(5,7),y2=+b.slice(0,4),m2=+b.slice(5,7);while(y<y2||(y==y2&&m<=m2)){r.push(y+'-'+pad(m));if(++m>12){m=1;y++}}return r}
 function allocR(e,l){var rem=e.f,out=[];l.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}).forEach(function(r){var p=Math.min(rem,r.a),x=r.a-p,c=0,o=0;rem-=p;if(x>0){if(pbh(e.o)=='basic'||r.fb)c=x;else o=x}out.push({r:r,p:p,cut:c,over:o})});return{items:out,rem:rem}}
 function rS(){var f=$('sfr').value,t=$('sto').value,ov=[];
- if(!f||!t||f>t){$('stb').innerHTML='<tr><td colspan="8" class="em">حدد تاريخ بداية يسبق تاريخ النهاية أو يساويه.</td></tr>';$('sal').innerHTML='';return}
+ if(!f||!t||f>t){$('stb').innerHTML='<tr><td colspan="9" class="em">حدد تاريخ بداية يسبق تاريخ النهاية أو يساويه.</td></tr>';$('sal').innerHTML='';return}
  var ms=mths(f,t);$('stb').innerHTML=E.length?E.map(function(e){var used=0,cut=0,over=0,rem=0,pn=D.filter(function(r){return r.e==e.id&&bh(r.s)=='pending'&&r.d>=f&&r.d<=t}).length,st;
   ms.forEach(function(m){var a=allocR(e,D.filter(function(r){return r.e==e.id&&bh(r.s)=='count'&&r.d.slice(0,7)==m}));rem+=a.rem;a.items.forEach(function(x){if(x.r.d>=f&&x.r.d<=t){used+=x.p;cut+=x.cut;over+=x.over}})});
-  var bs=e.b*ms.length,net=bs-cut;
+  var bs=e.b*ms.length,fb=bs-e.f*ms.length,net=bs-used-cut;
  if(over>0){ov.push(e.n+' ('+N(over)+' ج.م)');st='<span class="st bd">تجاوز '+N(over)+' — يلزم زيادة المبلغ</span>'}else if(cut>0)st='<span class="st wn">خصم من الأساسي</span>';else st='<span class="st ok">ضمن KPI</span>';
- return'<tr><td>'+esc(e.n)+'</td><td>'+N(bs)+'</td><td>'+N(e.f*ms.length)+'</td><td>'+N(used)+'</td><td>'+N(rem)+'</td><td>'+N(cut)+'</td><td'+(net<0?' class="neg"':'')+'>'+N(net)+'</td><td>'+st+(pn?' <span class="st wn">'+N(pn)+' قيد المراجعة</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="em">لا يوجد موظفون.</td></tr>';
+ return'<tr><td>'+esc(e.n)+'</td><td>'+N(bs)+'</td><td>'+N(fb)+'</td><td>'+N(e.f*ms.length)+'</td><td>'+N(used)+'</td><td>'+N(rem)+'</td><td>'+N(cut)+'</td><td'+(net<0?' class="neg"':'')+'>'+N(net)+'</td><td>'+st+(pn?' <span class="st wn">'+N(pn)+' قيد المراجعة</span>':'')+'</td></tr>'}).join(''):'<tr><td colspan="9" class="em">لا يوجد موظفون.</td></tr>';
  $('sal').innerHTML=ov.length?'<div class="alb" style="margin:0 0 16px" role="alert">تنبيه: تجاوزت الخصومات KPI لـ '+ov.join('، ')+'. يلزم زيادة KPI أو الخصم من الأساسي.</div>':''}
 function all(){fillAll();rD();rI();rE();rS();dflt()}
 $('tabs').onclick=function(e){var p=e.target.dataset.p;if(p)go(p)};
@@ -534,16 +534,16 @@ function emp(e,R){var ap=[],used=0,cut=0,over=0,rem=0;
  var all=D.filter(function(r){return r.e==e.id&&r.d>=R.f&&r.d<=R.t}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}).map(function(r){var x=ap.find(function(y){return y.r.id==r.id});return{r:r,p:x?x.p:'',c:x?x.cut:'',o:x?x.over:''}});
  return{all:all,used:used,cut:cut,over:over,rem:rem,bs:e.b*R.ms.length,pool:e.f*R.ms.length,tot:all.reduce(function(s,y){return s+(bh(y.r.s)=='count'?y.r.a:0)},0),n:all.length,pend:all.filter(function(y){return bh(y.r.s)=='pending'}).length}}
 function stx(x){return x.over>0?'تجاوز KPI':x.cut>0?'خصم من الأساسي':'ضمن KPI'}
-var SH=['الكود','الاسم','القسم','الأساسي','KPI','المستهلك من KPI','المتبقي من KPI','مخصوم من الأساسي','صافي الأساسي','تجاوز غير مسوّى','الحالة','عدد الخصومات','قيد المراجعة'],DH=['التاريخ','الموظف','البند','العدد','المبلغ','من KPI','من الأساسي','تجاوز غير مسوّى','الحالة','السبب','اعتمده','الإخطار'];
-function sumSheet(wb,u,R){var ws=mkws(wb,u,'ملخص','ملخص الخصومات لكل الموظفين',R),T=[0,0,0,0,0,0,0],rows=E.map(function(e){var x=emp(e,R),v=[x.bs,x.pool,x.used,x.rem,x.cut,x.bs-x.cut,x.over];v.forEach(function(n,i){T[i]+=n});return[e.c||'',e.n,e.p||''].concat(v,[stx(x),x.n,x.pend])});
- tbl(ws,SH,rows,[4,5,6,7,8,9,10],[12,22,16,14,14,16,16,14,14,14,20,12,12]);totRow(ws,['','الإجمالي',''].concat(T,['',rows.reduce(function(s,r){return s+r[11]},0),rows.reduce(function(s,r){return s+r[12]},0)]),[4,5,6,7,8,9,10])}
+var SH=['الكود','الاسم','القسم','الأساسي','الأساسي الثابت','KPI','المستهلك من KPI','المتبقي من KPI','مخصوم من الأساسي','صافي الأساسي','تجاوز غير مسوّى','الحالة','عدد الخصومات','قيد المراجعة'],DH=['التاريخ','الموظف','البند','العدد','المبلغ','من KPI','من الأساسي','تجاوز غير مسوّى','الحالة','السبب','اعتمده','الإخطار'];
+function sumSheet(wb,u,R){var ws=mkws(wb,u,'ملخص','ملخص الخصومات لكل الموظفين',R),T=[0,0,0,0,0,0,0,0],rows=E.map(function(e){var x=emp(e,R),fb=x.bs-x.pool,v=[x.bs,fb,x.pool,x.used,x.rem,x.cut,x.bs-x.used-x.cut,x.over];v.forEach(function(n,i){T[i]+=n});return[e.c||'',e.n,e.p||''].concat(v,[stx(x),x.n,x.pend])});
+ tbl(ws,SH,rows,[4,5,6,7,8,9,10,11],[12,22,16,14,14,14,16,16,14,14,14,20,12,12]);totRow(ws,['','الإجمالي',''].concat(T,['',rows.reduce(function(s,r){return s+r[12]},0),rows.reduce(function(s,r){return s+r[13]},0)]),[4,5,6,7,8,9,10,11])}
 function drow(y,e,w){var i=gI(y.r.i);return[y.r.d].concat(w?[e.n]:[],[i?i.n:'—',y.r.q,y.r.a,y.p,y.c,y.o,y.r.s,y.r.r||'',y.r.p||'',y.r.nt=='wa'?'واتساب':''])}
 function logSheet(wb,u,R){var ws=mkws(wb,u,'كل الخصومات','سجل الخصومات التفصيلي لكل الموظفين',R),rows=[];E.forEach(function(e){emp(e,R).all.forEach(function(y){rows.push(drow(y,e,1))})});rows.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});
  tbl(ws,DH,rows,[5,6,7,8],[12,20,18,8,14,16,14,16,14,28,16,12])}
 function itemSheet(wb,u,R){var ws=mkws(wb,u,'حسب البند','إجمالي الخصومات المعتمدة حسب البند',R),T=0,rows=I.map(function(it){var c=0,s=0;E.forEach(function(e){emp(e,R).all.forEach(function(y){if(y.r.i==it.id&&bh(y.r.s)=='count'){c++;s+=y.r.a}})});T+=s;return[it.n,c,s]});
  tbl(ws,['البند','عدد الخصومات','إجمالي المبلغ'],rows,[3],[26,16,18]);totRow(ws,['الإجمالي',rows.reduce(function(s,r){return s+r[1]},0),T],[3])}
 function empSheet(wb,u,e,R){var x=emp(e,R),ws=mkws(wb,u,e.n,'تقرير الموظف: '+e.n,R);
- [['الكود',e.c||'—','القسم',e.p||'—'],['الهاتف',e.ph||'—','الواتساب',e.wa||'—'],['الأساسي (للفترة)',x.bs,'KPI (للفترة)',x.pool],['عند تجاوز KPI',OL[e.o],'الحالة',stx(x)],['المستهلك من KPI',x.used,'المتبقي من KPI',x.rem],['مخصوم من الأساسي',x.cut,'صافي الأساسي',x.bs-x.cut],['إجمالي الخصومات المعتمدة',x.tot,'تجاوز غير مسوّى',x.over]].forEach(function(r){var w=ws.addRow(r);[1,3].forEach(function(i){w.getCell(i).font={bold:true}});[2,4].forEach(function(i){var c=w.getCell(i);if(typeof c.value=='number')c.numFmt='#,##0.00';c.alignment={horizontal:'right'}})});
+ [['الكود',e.c||'—','القسم',e.p||'—'],['الهاتف',e.ph||'—','الواتساب',e.wa||'—'],['الأساسي (للفترة)',x.bs,'الأساسي الثابت',x.bs-x.pool],['KPI (للفترة)',x.pool,'عند تجاوز KPI',OL[e.o]],['المستهلك من KPI',x.used,'المتبقي من KPI',x.rem],['مخصوم من الأساسي',x.cut,'صافي الأساسي',x.bs-x.used-x.cut],['إجمالي الخصومات المعتمدة',x.tot,'تجاوز غير مسوّى',x.over],['الحالة',stx(x),'','']].forEach(function(r){var w=ws.addRow(r);[1,3].forEach(function(i){w.getCell(i).font={bold:true}});[2,4].forEach(function(i){var c=w.getCell(i);if(typeof c.value=='number')c.numFmt='#,##0.00';c.alignment={horizontal:'right'}})});
  ws.addRow([]);tbl(ws,DH.filter(function(h){return h!='الموظف'}),x.all.map(function(y){return drow(y,e,0)}),[4,5,6,7],[24,22,24,16,16,14,16,14,28,16,12])}
 function xrun(mk,pre){var R=rng();if(!R)return;if(!window.ExcelJS){$('xm').textContent='تعذر تحميل مكتبة Excel. تحقق من الاتصال بالإنترنت ثم أعد فتح الصفحة.';return}
  var fn=pre+'_'+R.f+'_'+R.t+'.xlsx',wb=new ExcelJS.Workbook(),u={};wb.creator=CFG.name;$('xm').textContent='جارٍ إعداد الملف…';
